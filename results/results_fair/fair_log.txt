@@ -1,0 +1,16 @@
+tuning on 20 training instances (budget 12000 calls per run):
+  svca_wcpga         chosen premium weight 2.0  grid {0.5: 655.7, 1.0: 655.4, 2.0: 655.3}
+  ga_pso             chosen premium weight 2.0  grid {0.5: 656.2, 1.0: 656.1, 2.0: 655.8}
+  optics_nsga2       chosen premium weight 2.0  grid {0.5: 658.5, 1.0: 657.6, 2.0: 657.1}
+  mappo              chosen premium weight 1.0  grid {0.5: 659.5, 1.0: 656.1, 2.0: 657.9}
+
+held-out, 60 instances, equal budget 12000:
+  svca_wcpga         score 761.3 (sd 413.1)  makespan 536.7  premium 141.4  evals 11887  capped 0.15  feasible 1.00  time 0.37s
+  ga_pso             score 761.6 (sd 413.2)  makespan 537.0  premium 141.6  evals 6457  capped 0.00  feasible 1.00  time 0.28s
+  optics_nsga2       score 767.3 (sd 410.1)  makespan 542.4  premium 141.8  evals 904  capped 0.00  feasible 1.00  time 2.87s
+  mappo              score 763.2 (sd 412.9)  makespan 539.0  premium 141.7  evals 498  capped 0.00  feasible 1.00  time 0.60s
+
+paired vs svca_wcpga (negative diff = svca_wcpga better):
+  vs ga_pso             diff -0.23  wins 24 losses 19  p 0.4396  p(Holm) 0.4396
+  vs optics_nsga2       diff -5.97  wins 41 losses 7  p 0.0000  p(Holm) 0.0000
+  vs mappo              diff -1.87  wins 30 losses 15  p 0.0175  p(Holm) 0.0350

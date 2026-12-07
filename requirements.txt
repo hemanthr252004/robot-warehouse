@@ -1,0 +1,6 @@
+# Headless allocation, benchmark, mission simulation and tests.
+# ROS 2 (rclpy, Gazebo, Nav2) and tkinter are NOT needed for these.
+numpy>=1.21
+pyyaml>=5.4
+# Optional: paired significance tests in warehouse_fleet.experiments (without scipy, p-values are skipped).
+scipy>=1.9

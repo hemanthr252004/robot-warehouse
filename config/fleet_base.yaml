@@ -1,0 +1,229 @@
+# ---------------------------------------------------------------------------
+# fleet_base.yaml  -  DESIGN INPUT.  `python3 -m warehouse_fleet.layout_builder` validates it against
+# the real occupancy map and writes the final fleet.yaml (drops blocked roads / tasks, relocates
+# task bays, builds the ring road, fills up to layout.target_tasks).
+# Coordinates are in the Gazebo world frame (== RViz "map" frame).
+# ---------------------------------------------------------------------------
+map:
+  pgm: warehouse_map.pgm
+  resolution: 0.05
+  origin: [-7.0, -10.5]
+
+planning:
+  resolution: 0.1
+  robot_radius: 0.28
+  safety_margin: 0.06
+  extra_obstacles:                 # [xmin, ymin, xmax, ymax]
+    - [2.15, -9.5, 3.10, 1.0]
+    - [4.15, -9.5, 5.05, 1.0]
+    - [6.05, -9.5, 7.00, 1.0]
+
+# ---- robots: predefined payload (kg a robot may carry per trip), cruise speed (m/s), priority
+# (1 = highest, wins right of way) and role.  premium_dedicated robots are the ONLY ones that may
+# carry premium tasks; they pick premium work first and do normal tasks while no premium task waits.
+# A robot can only be given tasks with weight_kg <= payload_kg.
+robots:
+  - {name: robot1, x: -6.0, y: -9.3, yaw: 1.57, color: [0.90, 0.20, 0.20], payload_kg: 5, speed: 0.50, priority: 1, premium_dedicated: true}
+  - {name: robot2, x: -5.2, y: -9.3, yaw: 1.57, color: [0.20, 0.45, 0.95], payload_kg: 4, speed: 0.60, priority: 2, premium_dedicated: true}
+  - {name: robot3, x: -4.4, y: -9.3, yaw: 1.57, color: [0.20, 0.75, 0.30], payload_kg: 3, speed: 0.70, priority: 3, premium_dedicated: false}
+  - {name: robot4, x: -3.6, y: -9.3, yaw: 1.57, color: [0.95, 0.60, 0.10], payload_kg: 2, speed: 0.80, priority: 4, premium_dedicated: false}
+  - {name: robot5, x: -2.8, y: -9.3, yaw: 1.57, color: [0.65, 0.30, 0.85], payload_kg: 1, speed: 0.90, priority: 5, premium_dedicated: false}
+
+# ---- tasks: predefined weight (kg) and priority (premium | normal)
+tasks:
+  - {id: 1, x: -5.50, y:  8.50, weight_kg: 2, priority: normal}
+  - {id: 2, x: -5.50, y:  5.00, weight_kg: 3, priority: normal}
+  - {id: 3, x: -5.50, y:  1.50, weight_kg: 2, priority: normal}
+  - {id: 4, x: -5.50, y: -2.00, weight_kg: 3, priority: normal}
+  - {id: 5, x: -5.50, y: -4.00, weight_kg: 3, priority: normal}
+  - {id: 6, x: -3.60, y:  6.50, weight_kg: 4, priority: premium}
+  - {id: 7, x: -3.60, y:  2.00, weight_kg: 3, priority: normal}
+  - {id: 8, x: -3.60, y: -3.00, weight_kg: 1, priority: premium}
+  - {id: 9, x: -3.60, y: -7.00, weight_kg: 2, priority: normal}
+  - {id: 10, x: -0.40, y:  6.60, weight_kg: 5, priority: normal}
+  - {id: 11, x:  0.80, y:  2.00, weight_kg: 2, priority: normal}
+  - {id: 12, x:  0.80, y: -2.50, weight_kg: 3, priority: normal}
+  - {id: 13, x:  0.80, y: -7.00, weight_kg: 5, priority: normal}
+  - {id: 14, x:  3.60, y:  1.90, weight_kg: 1, priority: normal}
+  - {id: 15, x:  5.50, y:  1.90, weight_kg: 3, priority: normal}
+  - {id: 16, x: -5.50, y:  7.00, weight_kg: 5, priority: normal}
+  - {id: 17, x: -5.50, y:  3.50, weight_kg: 1, priority: normal}
+  - {id: 18, x: -5.50, y:  0.00, weight_kg: 3, priority: normal}
+  - {id: 19, x: -5.50, y: -3.00, weight_kg: 4, priority: normal}
+  - {id: 20, x: -5.50, y: -6.00, weight_kg: 4, priority: normal}
+  - {id: 21, x: -3.60, y:  8.00, weight_kg: 4, priority: normal}
+  - {id: 22, x: -3.60, y:  4.00, weight_kg: 1, priority: normal}
+  - {id: 23, x: -3.60, y:  0.80, weight_kg: 4, priority: normal}
+  - {id: 24, x: -3.60, y: -1.50, weight_kg: 3, priority: premium}
+  - {id: 25, x: -3.60, y: -6.00, weight_kg: 2, priority: normal}
+  - {id: 26, x:  0.80, y:  4.20, weight_kg: 3, priority: premium}
+  - {id: 27, x:  0.80, y:  0.30, weight_kg: 2, priority: normal}
+  - {id: 28, x:  0.80, y: -4.20, weight_kg: 1, priority: premium}
+  - {id: 29, x:  0.80, y: -5.80, weight_kg: 5, priority: normal}
+  - {id: 30, x: -0.80, y:  4.20, weight_kg: 1, priority: premium}
+  - {id: 31, x: -0.80, y:  2.00, weight_kg: 4, priority: normal}
+  - {id: 32, x: -0.80, y: -1.80, weight_kg: 1, priority: premium}
+  - {id: 33, x: -0.80, y: -3.80, weight_kg: 5, priority: premium}
+  - {id: 34, x: -0.80, y: -6.20, weight_kg: 5, priority: premium}
+  - {id: 35, x: -2.10, y: -3.90, weight_kg: 3, priority: normal}
+  - {id: 36, x: -2.10, y: -6.10, weight_kg: 2, priority: premium}
+  - {id: 37, x: -2.10, y:  0.60, weight_kg: 2, priority: normal}
+  - {id: 38, x: -2.10, y: -1.60, weight_kg: 1, priority: premium}
+
+roads:
+  junctions:
+    G1: [-6.0, -8.0]
+    G2: [-5.2, -8.0]
+    G3: [-4.4, -8.0]
+    G4: [-3.6, -8.0]
+    G5: [-2.8, -8.0]
+    A1:  [-4.2, -7.0]
+    A2:  [-4.2, -5.0]
+    A3:  [-4.2, -4.0]
+    A4:  [-4.2, -3.0]
+    A5:  [-4.2, -2.0]
+    A6:  [-4.2, -0.5]
+    A7:  [-4.2,  1.5]
+    A8:  [-4.2,  2.0]
+    A9:  [-4.2,  5.0]
+    A10: [-4.2,  6.5]
+    A11: [-4.2,  8.5]
+    B1: [0.0, -7.0]
+    B2: [0.0, -5.0]
+    B3: [0.0, -2.5]
+    B4: [0.0, -0.5]
+    B5: [0.0,  2.0]
+    B6: [0.0,  2.7]
+    B7: [0.0,  5.6]
+    N1: [0.4,  6.6]
+    C1: [1.6,  2.7]
+    C2: [1.6,  1.9]
+  links:
+    - [home:robot1, G1]
+    - [home:robot2, G2]
+    - [home:robot3, G3]
+    - [home:robot4, G4]
+    - [home:robot5, G5]
+    - [G1, G2]
+    - [G2, G3]
+    - [G3, G4]
+    - [G4, G5]
+    - [G3, A1]
+    - [A1, A2]
+    - [A2, A3]
+    - [A3, A4]
+    - [A4, A5]
+    - [A5, A6]
+    - [A6, A7]
+    - [A7, A8]
+    - [A8, A9]
+    - [A9, A10]
+    - [A10, A11]
+    - [A11, task:1]
+    - [A9,  task:2]
+    - [A7,  task:3]
+    - [A5,  task:4]
+    - [A3,  task:5]
+    - [A10, task:6]
+    - [A8,  task:7]
+    - [A4,  task:8]
+    - [A1,  task:9]
+    - [B1, B2]
+    - [B2, B3]
+    - [B3, B4]
+    - [B4, B5]
+    - [B5, B6]
+    - [B6, B7]
+    - [B7, N1]
+    - [N1, task:10]
+    - [B5, task:11]
+    - [B3, task:12]
+    - [B1, task:13]
+    - [A2, B2]
+    - [A6, B4]
+    - [B6, C1]
+    - [C1, C2]
+    - [C2, task:14]
+    - [task:14, task:15]
+
+# ---- layout_builder inputs (ignored at run time) ------------------------------------------
+layout:
+  target_tasks: 50
+  # Extra roadways. Each one is checked against the real map and silently dropped if blocked.
+  # (Measured in the headless simulator: the 2nd garage exit cuts mission time by ~28 %; an extra
+  #  west-centre cross road and the ring road gave no speed-up, so no more cross roads are listed.)
+  optional_roads:
+    - name: exit2              # second garage exit: bases -> centre road, so robots stop queueing at G3/A1
+      junctions: {G6: [0.0, -8.0]}
+      links: [[G5, G6], [G6, B1]]
+  ring:                        # perimeter road around the free area, joined to the network
+    enabled: true
+    inset: 0.9                 # m inside the free-space bounding box
+    spacing: 2.0               # m between ring nodes
+    connectors: 6              # links joining the ring to the existing roads
+    max_connector: 6.0         # m
+  # weight / priority given to tasks the builder adds on its own (ids after the last listed task)
+  extra_attributes: [{weight_kg: 2, priority: premium}, {weight_kg: 2, priority: normal}, {weight_kg: 2, priority: normal}, {weight_kg: 1, priority: normal}, {weight_kg: 1, priority: premium}, {weight_kg: 4, priority: normal}, {weight_kg: 4, priority: normal}, {weight_kg: 1, priority: premium}, {weight_kg: 1, priority: normal}, {weight_kg: 2, priority: premium}, {weight_kg: 3, priority: normal}, {weight_kg: 4, priority: normal}]
+
+# ---- allocation (all six algorithms optimise the same score) --------------------------------
+allocation:
+  default_algorithm: svca_wcpga    # SVCA + WCPGA (hybrid)
+  seed: 7
+  premium_fallback: true       # if no premium robot is on duty (charging) a premium task may use any capable robot
+  dwell_time: 2.0              # must match control.dwell_time
+  weights:                     # score = w_makespan*makespan + w_total*total/R + w_priority*premium_mean_finish + w_workload*cv*makespan
+    makespan: 1.0
+    total: 0.3
+    priority: 0.5
+    workload: 0.3
+  ga:     {population: 80, generations: 150, crossover_rate: 0.9, mutation_rate: 0.25, elitism: 2, tournament: 3}
+  nsga2:  {population: 60, generations: 100, crossover_rate: 0.9, mutation_rate: 0.25}
+  pso:    {particles: 40, iterations: 120, w: 0.7, c1: 1.5, c2: 1.5}
+  svca:   {gamma: 0.15, iterations: 25}
+  wcpga:  {population: 80, generations: 150, crossover_rate: 0.9, mutation_rate: 0.25, elitism: 2, tournament: 3, local_search: true}
+  optics: {min_samples: 3, max_eps: 8.0, cluster_eps: 2.6, max_group: 9}
+  hybrid: {population: 40, generations: 60}
+
+# ---- simulated battery (Gazebo has none, so the task manager models it) ----------------------------
+# percent units.  A robot below `low` goes off duty: its waiting tasks are rescheduled to other robots,
+# it finishes its trip, parks at base and charges until `resume`.  If EVERY robot is below `low`, only
+# `all_low_charge` robots (lowest battery first) charge at a time.  `reserve`: a robot never starts a
+# trip that would take it below this level.
+battery:
+  start: 100                   # one number for all robots, or {robot1: 100, robot2: 80, ...}
+  low: 30
+  resume: 75
+  reserve: 5
+  all_low_charge: 2
+  drain_per_m: 0.12            # % per metre driven
+  drain_per_kg_m: 0.03         # extra % per metre per kg while driving out with a task load
+  work_per_s: 0.05             # % per second while working at a task
+  idle_per_s: 0.004            # % per second otherwise (electronics)
+  charge_per_s: 0.12           # % per second while charging at base
+  log_every_s: 15              # battery line in the terminal
+
+coverage:
+  radius: 1.0                  # m around each robot that counts as "covered" floor
+
+fleet_manager:
+  preload_tasks: true
+  auto_assign_on_start: false
+
+control:
+  auto_start: true
+  premium_road_priority: true
+  reserve_ahead: 2
+  deadlock_wait: 5.0
+  max_speed: 0.9               # upper cap; each robot cruises at its own `speed`
+  max_turn: 1.6
+  waypoint_tolerance: 0.12
+  goal_tolerance: 0.12
+  dwell_time: 2.0
+  wait_at_base: 3.0
+  yield_distance: 0.9
+  brake_distance: 0.62
+  start_stagger: 1.5
+  max_robots_out: 5
+  turn_policy: round_robin
+  node_clearance: 0.7
+  node_lookahead: 4
