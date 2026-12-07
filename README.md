@@ -7,10 +7,21 @@ A ROS 2 simulation that assigns warehouse pick-and-deliver tasks to a fleet of f
 ## What it does
 
 - **Task allocation** for 40 tasks across 5 robots with different payload limits (1 to 5 kg), speeds (0.5 to 0.9 m/s) and priorities. Premium tasks are restricted to two robots.
-- **Four allocation strategies** compared on one scoring function: a clustering-based hybrid (SVCA + WCPGA), a clustering plus multi-objective GA (OPTICS + NSGA-II), a swarm-seeded GA (PSO + WCPGA), and a multi-agent RL baseline (MAPPO-style).
+- **Our method, SVCA + WCPGA**, compared with three baselines on one scoring function: OPTICS + NSGA-II, GA + PSO, and a multi-agent RL baseline (MAPPO-style).
 - **Road coordination:** a robot reserves every road segment on its full round trip before it leaves base, which avoids deadlock. Detours are found with A* around reserved roads.
 - **Mission control:** a Tkinter control panel for START, PAUSE, RESUME and STOP per robot, algorithm and task selection, and live Mission, Robots, Tasks, History and Benchmark views.
 - **KPIs:** makespan, total time, total distance, premium and normal finish times, area coverage, workload spread and battery use.
+
+## Our method: SVCA + WCPGA
+
+SVCA + WCPGA is the allocation method developed in this project.
+
+1. **SVCA (Shapley-value clustering):** each robot and task gets a Shapley value from a cooperative game, estimated by sampling. Tasks are paired with robots, clusters are merged, and the clustering with the highest coalition value is kept.
+2. **WCPGA:** a genetic algorithm that starts from the SVCA allocations. It evolves full assignments with workload-directed mutation and a local-search polish.
+
+Against the baselines, SVCA + WCPGA is significantly better than OPTICS + NSGA-II and MAPPO, and tied with GA + PSO on solution quality (see the results below).
+
+The control panel and benchmark table also include a variant, WCPGA + OPTICS. It is not part of the held-out study below.
 
 ## Results (held-out evaluation)
 
