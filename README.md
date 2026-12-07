@@ -89,3 +89,25 @@ All 7 tests pass on Ubuntu 22.04 with ROS 2 Humble.
 - Add wheel encoders or odometry feedback to a physical robot, so the simulation can be checked against real motion.
 - Test on larger warehouse layouts and with more robots.
 - Add real-time re-planning when a robot fails mid-mission.
+
+## Screenshots
+
+**The warehouse in Gazebo (simulation, 5 robots):**
+
+![Gazebo warehouse view](docs/screenshots/gazebo_warehouse_view.png)
+
+**Control panel: a mission running (WCPGA + OPTICS, robots partly charging):**
+
+![Mission running](docs/screenshots/mission_wcpga_optics_running.png)
+
+**Control panel: finished missions, one per algorithm:**
+
+| SVCA + WCPGA | OPTICS + NSGA-II | GA + PSO |
+|---|---|---|
+| ![SVCA + WCPGA](docs/screenshots/mission_svca_wcpga_finished.png) | ![OPTICS + NSGA-II](docs/screenshots/mission_optics_nsga2_finished.png) | ![GA + PSO](docs/screenshots/mission_ga_pso_finished.png) |
+
+**Benchmark table (single run, all algorithms):**
+
+![Benchmark table](docs/screenshots/benchmark_all_algorithms.png)
+
+The benchmark table is a single run on one instance. The results table above (60 held-out instances) is the statistically reliable comparison.
