@@ -1,18 +1,20 @@
 # Multi-Robot Warehouse Fleet Coordination (ROS 2 Humble)
 
-A ROS 2 system that assigns warehouse pick-and-deliver tasks to a fleet of five robots, plans their routes, coordinates them on shared roads, and benchmarks four allocation strategies on a simulated warehouse (Gazebo, AWS small warehouse world).
+A ROS 2 simulation that assigns warehouse pick-and-deliver tasks to a fleet of five robots, plans their routes, coordinates them on shared roads, and benchmarks four allocation strategies in a Gazebo warehouse (AWS small warehouse world).
+
+> **Scope:** this repository is the simulation only. The hardware demo (a physical robot driven from the simulation) is not part of it.
 
 ## What it does
 
 - **Task allocation** for 40 tasks across 5 robots with different payload limits (1 to 5 kg), speeds (0.5 to 0.9 m/s) and priorities. Premium tasks are restricted to two robots.
 - **Four allocation strategies** compared on one scoring function: a clustering-based hybrid (SVCA + WCPGA), a clustering plus multi-objective GA (OPTICS + NSGA-II), a swarm-seeded GA (PSO + WCPGA), and a multi-agent RL baseline (MAPPO-style).
 - **Road coordination:** a robot reserves every road segment on its full round trip before it leaves base, which avoids deadlock. Detours are found with A* around reserved roads.
-- **Mission control:** a Tkinter control panel for START, PAUSE, RESUME, STOP per robot, algorithm and task selection, live Mission, Robots, Tasks, History and Benchmark views.
+- **Mission control:** a Tkinter control panel for START, PAUSE, RESUME and STOP per robot, algorithm and task selection, and live Mission, Robots, Tasks, History and Benchmark views.
 - **KPIs:** makespan, total time, total distance, premium and normal finish times, area coverage, workload spread and battery use.
 
 ## Results (held-out evaluation)
 
-Tuned on 20 training instances, then evaluated on 60 held-out instances with an equal evaluation budget of 12,000 calls per run (`results/results_fair/`).
+Tuned on 20 training instances, then evaluated on 60 held-out instances with an equal evaluation budget of 12,000 calls per run. Raw outputs are in `results/results_fair/`.
 
 | Algorithm | Mean score (lower is better) | Mean makespan (s) | Mean time per run (s) |
 |---|---|---|---|
@@ -26,7 +28,7 @@ Paired comparison of SVCA + WCPGA against the others (Holm-corrected):
 - vs MAPPO: difference -1.87, p = 0.035
 - vs OPTICS + NSGA-II: difference -5.97, p < 0.001
 
-The honest summary: SVCA + WCPGA and GA + PSO are equal in quality, SVCA + WCPGA is significantly better than OPTICS + NSGA-II and MAPPO, and GA + PSO is fastest in evaluation count.
+Summary: SVCA + WCPGA and GA + PSO are equal in solution quality. SVCA + WCPGA is significantly better than OPTICS + NSGA-II and MAPPO. GA + PSO is the fastest per run.
 
 ## Repository layout
 
@@ -56,18 +58,34 @@ results/results_fair/              held-out benchmark outputs
 
 ## Running
 
+From the workspace folder (`~/warehouse_ws`):
+
 ```
 colcon build --packages-select warehouse_fleet
 source install/setup.bash
 ros2 launch warehouse_fleet warehouse_fleet.launch.py
 ```
 
-Tests:
+## Tests
+
+From the package folder (`~/warehouse_ws/src/warehouse_fleet`):
 
 ```
-python3 -m pytest test/   (needs the package installed or on PYTHONPATH)
+python3 -m pytest test/ -q
 ```
+
+All 7 tests pass on Ubuntu 22.04 with ROS 2 Humble.
 
 ## Requirements
 
-ROS 2 Humble, Gazebo 11 with the AWS RoboMaker small warehouse world, Python 3.10, and the packages in `requirements.txt`.
+- Ubuntu 22.04
+- ROS 2 Humble
+- Gazebo 11 with the AWS RoboMaker small warehouse world
+- Python 3.10
+- Packages listed in `requirements.txt`
+
+## Possible next steps
+
+- Add wheel encoders or odometry feedback to a physical robot, so the simulation can be checked against real motion.
+- Test on larger warehouse layouts and with more robots.
+- Add real-time re-planning when a robot fails mid-mission.
